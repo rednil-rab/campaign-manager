@@ -88,6 +88,15 @@ describe('agent token endpoint', () => {
     expect((await mint()).status).toBe(429);
   });
 
+  it('limits each DM separately, so one busy DM does not block the others behind the same address', async () => {
+    const { mint } = await setup();
+    for (let i = 0; i < 61; i++) await mint();
+    expect((await mint()).status).toBe(429);
+    const otherCookie = await signUp('other@example.com');
+    const otherCampaign = (await request(app).post('/api/campaigns').set('Cookie', otherCookie).send({ sample: true })).body;
+    expect((await mint({}, otherCookie, otherCampaign.id)).status).toBe(200);
+  });
+
   it('does not store the token in the campaign', async () => {
     const { mint, cookie } = await setup();
     const { token } = (await mint()).body;

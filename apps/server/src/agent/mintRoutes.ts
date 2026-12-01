@@ -17,7 +17,7 @@ export function agentTokenRouter(campaigns: CampaignRepo, config: Pick<Config, '
   router.post(
     '/:campaignId/agent-token',
     requireAuth(config.jwtSecret),
-    rateLimit({ windowMs: 60_000, max: 60 }),
+    rateLimit({ windowMs: 60_000, max: 60, key: (req) => req.userId }),
     async (req, res) => {
       const campaignId = String(req.params.campaignId);
       const requested = (req.body as Record<string, unknown> | undefined)?.turnId;
