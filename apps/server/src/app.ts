@@ -2,6 +2,7 @@ import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import express, { type ErrorRequestHandler } from 'express';
 import { agentRouter } from './agent/routes';
+import { agentTokenRouter } from './agent/mintRoutes';
 import { authRouter } from './auth/routes';
 import { campaignsRouter } from './campaigns/routes';
 import type { CampaignRepo } from './campaigns/types';
@@ -82,6 +83,7 @@ export function createApp({
   });
   app.use('/api/auth', authRouter(users, config));
   app.use('/api/campaigns', campaignsRouter(campaigns, shares, portraits, config, updates));
+  app.use('/api/campaigns', agentTokenRouter(campaigns, config));
   app.use(
     '/api/campaigns',
     portraitsRouter({

@@ -244,6 +244,18 @@ export const openApiSpec = {
         responses: { 200: ok('{ status: applied | pending_approval | rejected, reason? }'), 400: ok() },
       },
     },
+    '/campaigns/{campaignId}/agent-token': {
+      parameters: [{ name: 'campaignId', in: 'path', required: true, schema: { type: 'string' } }],
+      post: {
+        tags: ['Agent'],
+        summary: 'Mint a 5-minute dm_turn agent token for one of your campaigns (used by the DM assistant)',
+        description:
+          'Needs your session cookie and a campaign you own. The mode is always `dm_turn` and cannot be chosen. `turnId` (1 to 100 characters) is optional; the server generates one when absent. Limited to 60 requests per minute per signed-in user.',
+        security: cookie,
+        requestBody: { required: false, content: { 'application/json': { schema: obj, example: { turnId: 'action-123' } } } },
+        responses: { 200: ok('{ token, expiresInSeconds }'), 400: ok('Bad turnId'), 401: ok(), 404: ok('Not your campaign'), 429: ok() },
+      },
+    },
     '/agent/v1/characters': {
       get: { tags: ['Agent'], summary: 'List characters (a player_action token sees only its own)', security: agent, responses: { 200: ok('[{ id, name, player, race, characterClass }]'), 401: ok() } },
     },
